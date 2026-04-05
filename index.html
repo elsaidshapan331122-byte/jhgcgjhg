@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>استبيان معهد المستقبل - النسخة النهائية</title>
+    <style>
+        :root { --p: #003366; --bg: #f4f7f6; }
+        body { font-family: 'Times New Roman', serif; background: var(--bg); margin: 0; padding: 10px; }
+        .paper { background: white; width: 100%; max-width: 850px; margin: auto; padding: 20px; border: 2px solid #000; box-sizing: border-box; position: relative; }
+        
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 10px; }
+        .logo img { width: 70px; }
+        .h-text { font-size: 14px; font-weight: bold; line-height: 1.4; }
+
+        .title { text-align: center; text-decoration: underline; font-size: 20px; margin: 20px 0; font-weight: bold; }
+        .section-box { border: 1px solid #000; padding: 8px; background: #eee; font-weight: bold; margin: 15px 0; font-size: 16px; }
+        
+        /* الجدول الأصلي كما في الورقة */
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #000; padding: 10px; text-align: center; font-size: 14px; }
+        .t-right { text-align: right; padding-right: 10px; }
+
+        /* المربع الأزرق المطلوب */
+        .blue-limit-box { background: var(--p); color: white; padding: 12px 25px; border-radius: 8px; font-weight: bold; cursor: pointer; display: inline-block; margin: 20px 0; user-select: none; box-shadow: 0 4px 6px rgba(0,0,0,0.2); }
+
+        /* الأرشيف */
+        #archive-view { position: fixed; top: 0; left: -100%; width: 100%; height: 100%; background: #f0f2f5; z-index: 3000; transition: 0.5s; overflow-y: auto; padding: 20px; box-sizing: border-box; }
+        .dept-card { background: var(--p); color: white; margin-bottom: 10px; border-radius: 8px; cursor: pointer; }
+        .dept-header { padding: 15px; display: flex; justify-content: space-between; font-weight: bold; }
+        .dept-content { background: white; color: black; display: none; padding: 15px; border-top: 1px solid #ccc; }
+        
+        /* الجداول المحفوظة داخل الأرشيف */
+        .saved-survey { border: 2px solid #000; padding: 15px; margin-bottom: 30px; background: #fff; position: relative; }
+        .del-btn { position: absolute; top: 5px; left: 5px; color: red; font-weight: bold; cursor: pointer; border: 1px solid red; padding: 2px 6px; font-size: 12px; }
+
+        .controls { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+        .btn-main { background: var(--p); color: white; border: none; padding: 12px; width: 100%; max-width: 400px; font-weight: bold; border-radius: 5px; cursor: pointer; }
+        
+        /* الخانة السوداء السرية */
+        #admin-panel { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #1a1a1a; color: #0f0; padding: 30px; z-index: 4000; border: 2px solid #0f0; border-radius: 15px; text-align: center; }
+        input[type="number"] { background: #000; color: #0f0; border: 1px solid #0f0; padding: 10px; width: 80%; font-size: 18px; }
+    </style>
+</head>
+<body>
+
+<div class="paper">
+    <div class="header">
+        <div class="h-text">وزارة التعليم العالي<br>معهد المستقبل العالي للهندسة<br>والتكنولوجيا بالمنصورة</div>
+        <div class="logo"><img src="https://future-mansoura.com/images/logo.png" alt="Logo"></div>
+        <div class="h-text" style="text-align:left;">Higher Future Institute<br>of Engineering and<br>Technology</div>
+    </div>
+
+    <div class="title">استبيان لتحديد احتياجات المجتمع من المعهد</div>
+
+    <div class="section-box">أولاً: البيانات الشخصية</div>
+    <div style="margin-bottom:15px;">
+        التخصص: <input type="text" id="spec-in" style="width:60%; border:none; border-bottom:1px solid #000;" placeholder="مثلاً: ثانية ميكانيكا">
+    </div>
+    <div style="margin-bottom:15px;">
+        الاسم الثلاثي: <input type="text" id="name-in" style="width:70%; border:none; border-bottom:1px solid #000;">
+    </div>
+
+    <div class="section-box">ثانياً: تحديد الاحتياجات</div>
+    <p style="font-size:13px; font-weight:bold;">(1) منخفضة، (2) متوسطة، (3) مرتفعة</p>
+    
+    <table id="main-table">
+        <tr>
+            <th rowspan="2">م</th>
+            <th rowspan="2">البند</th>
+            <th colspan="3">درجة الاحتياج</th>
+        </tr>
+        <tr><th>1</th><th>2</th><th>3</th></tr>
+        <script>
+            const items = [
+                "دورات تدريبية ينميها المعهد بصفة دورية",
+                "لقاءات دورية يعقدها المعهد مع القطاعات",
+                "رفع الوعي بأهمية المشاركة المجتمعية",
+                "تنفيذ أنشطة لرفع الوعي البيئي",
+                "المشاركة في القوافل الطبية والخيرية",
+                "تنفيذ أنشطة للتوعية بمخاطر التدخين",
+                "رفع الوعي بأهمية حملات التبرع بالدم",
+                "ندوات تثقيفية عن السلامة والصحة المهنية"
+            ];
+            items.forEach((t, i) => {
+                document.write(`<tr>
+                    <td>${i+1}</td>
+                    <td class="t-right">${t}</td>
+                    <td><input type="radio" name="q${i}" value="1"></td>
+                    <td><input type="radio" name="q${i}" value="2"></td>
+                    <td><input type="radio" name="q${i}" value="3"></td>
+                </tr>`);
+            });
+        </script>
+    </table>
+
+    <div class="controls">
+        <div class="blue-limit-box" id="limit-trigger" onclick="smartClick()">
+            الحد الأقصى: <span id="pub-limit">100</span>
+        </div>
+        <button class="btn-main" onclick="saveData()">حفظ الاستبيان والجدول 💾</button>
+        <button class="btn-main" style="background:#444;" onclick="openArchive()">سجل الأقسام (باسورد) 📂</button>
+    </div>
+</div>
+
+<div id="archive-view">
+    <button onclick="document.getElementById('archive-view').style.left='-100%'" style="margin-bottom:20px; padding:10px;">➡️ عودة للاستبيان</button>
+    <div id="cards-container"></div>
+</div>
+
+<div id="admin-panel">
+    <h3>إعدادات الأعداد السرية 🕵️</h3>
+    <p>العدد الحقيقي:</p>
+    <input type="number" id="real-val" value="400">
+    <p>العدد الظاهر:</p>
+    <input type="number" id="pub-val" value="100">
+    <br><br>
+    <button onclick="applyAdmin()" style="background:#0f0; color:#000; padding:12px 25px; border:none; font-weight:bold; cursor:pointer;">تحديث</button>
+</div>
+
+<script>
+    const PASS = "1462005";
+    let db = JSON.parse(localStorage.getItem('future_final_v7')) || [];
+    let clickCount = 0;
+    let timer;
+
+    function clean(t) { return t.trim().replace(/[ةه]/g, 'ه').replace(/[أإآا]/g, 'ا'); }
+
+    function smartClick() {
+        clickCount++;
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+            if (clickCount === 1) {
+                const newVal = prompt("تغيير سريع للحد الأقصى:", document.getElementById('pub-limit').innerText);
+                if (newVal !== null) document.getElementById('pub-limit').innerText = newVal;
+            } else if (clickCount >= 3) {
+                document.getElementById('admin-panel').style.display = 'block';
+            }
+            clickCount = 0;
+        }, 300);
+    }
+
+    function applyAdmin() {
+        document.getElementById('pub-limit').innerText = document.getElementById('pub-val').value;
+        document.getElementById('admin-panel').style.display = 'none';
+    }
+
+    function saveData() {
+        const name = document.getElementById('name-in').value;
+        const spec = document.getElementById('spec-in').value;
+        if(!name || !spec) return alert("يرجى ملء الاسم والتخصص!");
+
+        let responses = [];
+        for(let i=0; i<8; i++) {
+            responses.push(document.querySelector(`input[name="q${i}"]:checked`)?.value || "");
+        }
+
+        db.push({ name, spec, cSpec: clean(spec), responses, id: Date.now() });
+        localStorage.setItem('future_final_v7', JSON.stringify(db));
+        alert("تم حفظ الاستبيان والجدول بنجاح!");
+        location.reload();
+    }
+
+    function openArchive() {
+        const p = prompt("باسورد السجل:");
+        if(p === PASS) { document.getElementById('archive-view').style.left = "0"; renderCards(); }
+    }
+
+    function renderCards() {
+        const container = document.getElementById('cards-container');
+        container.innerHTML = '<h2 style="text-align:center;">سجلات الأقسام المنظمة</h2>';
+        const groups = db.reduce((acc, curr) => { 
+            acc[curr.cSpec] = acc[curr.cSpec] || {title: curr.spec, members: []}; 
+            acc[curr.cSpec].members.push(curr); 
+            return acc; 
+        }, {});
+
+        for(let key in groups) {
+            const card = document.createElement('div');
+            card.className = 'dept-card';
+            card.innerHTML = `
+                <div class="dept-header" onclick="toggle('${key}')">
+                    <span>📁 ${groups[key].title}</span>
+                    <span>(${groups[key].members.length} طالب) ⬇️</span>
+                </div>
+                <div class="dept-content" id="c-${key}">
+                    ${groups[key].members.map(s => `
+                        <div class="saved-survey">
+                            <span class="del-btn" onclick="delItem(${s.id})">حذف X</span>
+                            <h4>الطالب: ${s.name}</h4>
+                            <table style="font-size:12px;">
+                                <tr><th>م</th><th>1</th><th>2</th><th>3</th></tr>
+                                ${s.responses.map((v, i) => `
+                                    <tr><td>${i+1}</td>
+                                        <td>${v=='1'?'✅':''}</td>
+                                        <td>${v=='2'?'✅':''}</td>
+                                        <td>${v=='3'?'✅':''}</td></tr>
+                                `).join('')}
+                            </table>
+                        </div>
+                    `).join('')}
+                </div>`;
+            container.appendChild(card);
+        }
+    }
+
+    function toggle(k) { const e = document.getElementById('c-'+k); e.style.display = (e.style.display==='block'?'none':'block'); }
+    function delItem(id) { if(confirm("حذف الاستبيان؟")) { db = db.filter(x => x.id !== id); localStorage.setItem('future_final_v7', JSON.stringify(db)); renderCards(); } }
+</script>
+</body>
+</html>
